@@ -2,11 +2,11 @@
 
 ## The question
 
-A classifier that hits 90% on a benchmark is not obviously trustworthy: it can be right for the wrong reason, and it can collapse under a tiny, imperceptible input change. I wanted to see both failure modes on a small image task. Concretely: train a few models on 10-class clothing images, check whether their saliency (Grad-CAM) actually lands on the garment, and then measure how fast accuracy falls as I add an FGSM perturbation. The gap between clean and robust accuracy, and between "looks right" and "attends to the right pixels," is the interesting part — it's the difference between a number on a leaderboard and a model I'd actually trust.
+A classifier that hits 90% on a benchmark is not obviously trustworthy: it can be right for the wrong reason, and it can collapse under a tiny, imperceptible input change. I wanted to see both failure modes on a small image task. Concretely: train a few models on 10-class clothing images, check whether their saliency (Grad-CAM) actually lands on the garment, and then measure how fast accuracy falls as I add an FGSM perturbation. The gap between clean and robust accuracy, and between "looks right" and "attends to the right pixels," is the interesting part: it's the difference between a number on a leaderboard and a model I'd actually trust.
 
 ## Data
 
-Afro-MNIST here is just Fashion-MNIST (the naming in the assignment is loose; torchvision only ships `FashionMNIST`). One observation is a 28×28 grayscale image plus an integer label in 0–9, spanning 10 balanced clothing classes (T-shirt, Trouser, …, Ankle boot). 60k train / 10k test. I split off 10% of train as validation and never touched test until the final numbers. Inputs are normalized with the dataset mean/std (0.286, 0.353) computed once and reused everywhere, which matters for the attack: FGSM perturbations are applied in normalized space, so an ε of 0.1 corresponds to ~0.28 in raw pixel units — much larger than it looks.
+Afro-MNIST here is just Fashion-MNIST (the naming in the assignment is loose; torchvision only ships `FashionMNIST`). One observation is a 28×28 grayscale image plus an integer label in 0–9, spanning 10 balanced clothing classes (T-shirt, Trouser, …, Ankle boot). 60k train / 10k test. I split off 10% of train as validation and never touched test until the final numbers. Inputs are normalized with the dataset mean/std (0.286, 0.353) computed once and reused everywhere, which matters for the attack: FGSM perturbations are applied in normalized space, so an ε of 0.1 corresponds to ~0.28 in raw pixel units; much larger than it looks.
 
 ## Models and training
 
@@ -38,7 +38,7 @@ Two things stand out. The MLP *beats* the CNN on clean data — my read is that 
 
 ![Robust accuracy under FGSM](figures/robust_accuracy.png)
 
-At ε=0.3 the standard CNN is at **1.7%**, well *below* the 10% random baseline (so it is actively wrong, not just uninformative), LogReg at 1.7%, MLP at 10.6%, while CNN-adv holds **65.6%**. Clean-accuracy ordering tells you almost nothing about the ordering under attack: the MLP is above the CNN at every ε, and CNN-adv — the *least* accurate clean model — is the most robust by a wide margin. Even at ε=0.2, where the standard models sit between 5% and 18%, CNN-adv is at 74.5%. The usual takeaway, but vivid here: clean accuracy and robustness are close to decoupled, and a 0.02 perturbation — invisible at this resolution — already costs the plain CNN ~9 points. LogReg is also revealing: it is not the weakest model cleanly, but it is the most brittle, losing most of its accuracy by ε=0.05.
+At ε=0.3 the standard CNN is at **1.7%**, well *below* the 10% random baseline (so it is actively wrong, not just uninformative), LogReg at 1.7%, MLP at 10.6%, while CNN-adv holds **65.6%**. Clean-accuracy ordering tells you almost nothing about the ordering under attack: the MLP is above the CNN at every ε, and CNN-adv — the *least* accurate clean model — is the most robust by a wide margin. Even at ε=0.2, where the standard models sit between 5% and 18%, CNN-adv is at 74.5%. The usual takeaway, but vivid here: clean accuracy and robustness are close to decoupled, and a 0.02 perturbation, invisible at this resolution, already costs the plain CNN ~9 points. LogReg is also revealing: it is not the weakest model cleanly, but it is the most brittle, losing most of its accuracy by ε=0.05.
 
 **Grad-CAM.** Do the models look at the clothes?
 
