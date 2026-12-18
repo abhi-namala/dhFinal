@@ -2,7 +2,7 @@
 
 ## Research Question
 
-When a machine learning model hits 90% on a specific benchmark, it can be right for the wrong reasons, and can be truly put to the test under input changes that are not perceived by the human bur felt at a greater magnitude by the model. I wanted to see if models were focusing on the right thing and also if a tiny change could create a big difference in producing meaningful results. My steps were: train 4 models on 10-class clothing images, check whether importance is accurately given to the garment's pixels, and then measure how fast accuracy falls as I add an FGSM perturbation adversarial attack.
+When a machine learning model hits 90% on a specific benchmark, it can be right for the wrong reasons, and can be truly put to the test under input changes that are not perceived by the human but felt at a greater magnitude by the model. I wanted to see if models were focusing on the right thing and also if a tiny change could create a big difference in producing meaningful results. My steps were: train 4 models on 10-class clothing images, check whether importance is accurately given to the garment's pixels, and then measure how fast accuracy falls as I add an FGSM perturbation adversarial attack.
 
 ## Data
 
