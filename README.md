@@ -2,7 +2,7 @@
 
 ## The question
 
-A classifier that hits 90% on a benchmark is not obviously trustworthy: it can be right for the wrong reason, and it can collapse under a tiny, imperceptible input change. I wanted to see both failure modes on a small image task. Concretely: train a few models on 10-class clothing images, check whether their saliency (Grad-CAM) actually lands on the garment, and then measure how fast accuracy falls as I add an FGSM perturbation. The gap between clean and robust accuracy, and between "looks right" and "attends to the right pixels," is the interesting part: it's the difference between a number on a leaderboard and a model I'd actually trust.
+A classifier that hits 90% on a benchmark is not obviously trustworthy: it can be right for the wrong reason, and it can collapse under a tiny, imperceptible input change. I wanted to see both failure modes on a small image task. My steps were: train a few models on 10-class clothing images, check whether their saliency (Grad-CAM) actually lands on the garment, and then measure how fast accuracy falls as I add an FGSM perturbation. The gap between clean and robust accuracy, and between looks right and attends to the right pixels, is the most interesting part: it's the difference between a number on a leaderboard and a model I'd actually trust.
 
 ## Data
 
@@ -12,7 +12,7 @@ Afro-MNIST here is just Fashion-MNIST (the naming in the assignment is loose; to
 
 I compared four models, chosen to span "linear" to "convolutional" to "robust":
 
-- **LogReg** — 784→10 linear layer, SGD. The floor: if a linear map already does well, the task is easy and any fancy model is suspect.
+- **LogReg** — 784→10 linear layer, SGD. The floor: if a linear map already does well, the task is easy and any fancy model is not needed.
 - **MLP** — 784→256→256→10 with ReLU, Adam.
 - **CNN** — two conv blocks (32, then 64 channels, each 3×3 with ReLU + maxpool), global average pool, linear classifier. Global average pooling is what makes Grad-CAM meaningful here.
 - **CNN-adv** — same CNN, trained on a 50/50 mix of clean and FGSM-perturbed examples at ε=0.15 (generated on-the-fly each batch).
@@ -21,7 +21,7 @@ All four use Adam (lr 1e-3, except LogReg at 1e-2), 10 epochs (15 for LogReg), b
 
 ## Results
 
-**Clean accuracy.** All four models trained as expected; the fully-connected MLP edges out the small CNN.
+**Clean accuracy.** All four models trained as expected - the fully-connected MLP edges out the small CNN.
 
 | model | clean test acc |
 |---|---|
@@ -34,13 +34,13 @@ All four use Adam (lr 1e-3, except LogReg at 1e-2), 10 epochs (15 for LogReg), b
 
 Two things stand out. The MLP *beats* the CNN on clean data — my read is that the small CNN is underfit at 10 epochs, so its spatial prior bought nothing. And adversarial training costs ~3 points of clean accuracy, the expected tax.
 
-**Robustness.** The FGSM sweep is where the models separate.
+**Robustness.** The FGSM sweep is where the models separate in performance
 
 ![Robust accuracy under FGSM](figures/robust_accuracy.png)
 
-At ε=0.3 the standard CNN is at **1.7%**, well *below* the 10% random baseline (so it is actively wrong, not just uninformative), LogReg at 1.7%, MLP at 10.6%, while CNN-adv holds **65.6%**. Clean-accuracy ordering tells you almost nothing about the ordering under attack: the MLP is above the CNN at every ε, and CNN-adv — the *least* accurate clean model — is the most robust by a wide margin. Even at ε=0.2, where the standard models sit between 5% and 18%, CNN-adv is at 74.5%. The usual takeaway, but vivid here: clean accuracy and robustness are close to decoupled, and a 0.02 perturbation, invisible at this resolution, already costs the plain CNN ~9 points. LogReg is also revealing: it is not the weakest model cleanly, but it is the most brittle, losing most of its accuracy by ε=0.05.
+At ε=0.3 the standard CNN is at **1.7%**, well *below* the 10% random baseline (so it is actively wrong, not just uninformative), LogReg at 1.7%, MLP at 10.6%, while CNN-adv holds **65.6%**. Clean-accuracy ordering tells you almost nothing about the ordering under attack: the MLP is above the CNN at every ε, and CNN-adv, the *least* accurate clean model, is the most robust by a wide margin. Even at ε=0.2, where the standard models sit between 5% and 18%, CNN-adv is at 74.5%. The usual takeaway, but vivid here: clean accuracy and robustness are close to decoupled, and a 0.02 perturbation, invisible at this resolution, already costs the plain CNN ~9 points. LogReg is also revealing: it is not the weakest model cleanly, but it is the most brittle, losing most of its accuracy by ε=0.05.
 
-**Grad-CAM.** Do the models look at the clothes?
+**Grad-CAM.** Do the models look at the clothes or give importance to the wrong pixels?
 
 ![Grad-CAM, standard CNN vs adversarially trained CNN](figures/gradcam.png)
 
